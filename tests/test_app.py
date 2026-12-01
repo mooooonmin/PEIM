@@ -219,6 +219,11 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.client.put(route, headers={**HEADERS, "Origin": "https://outside.example"}, json=payload).status_code, 403)
         self.assertEqual(self.client.get("/api/health", headers={"Host": "outside.example"}).status_code, 400)
 
+    def test_screens_revalidate_and_api_is_not_stored(self):
+        for path, expected in (("/", "no-cache"), ("/style.css", "no-cache"), ("/api/health", "no-store")):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).headers["Cache-Control"], expected)
+
     def test_upload_filename_duplicate_and_collision(self):
         data = pdf()
         first = self.upload(140, data, "../any-name.pdf")

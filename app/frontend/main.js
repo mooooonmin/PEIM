@@ -8,7 +8,8 @@ import { setupStudyLayout, setupStudyNavigation } from "./study-layout.js";
 import { setupManagement } from "./manage.js";
 import { setupQuestionReview } from "./review.js";
 import { setupLearning } from "./learning.js";
-import { marked } from "marked";
+import { sanitizeDiagram } from "./diagram.js";
+import { parseMarkdown, resolveWikiLinks } from "./markdown.js";
 import DOMPurify from "dompurify";
 import mermaid from "mermaid";
 
@@ -526,11 +527,7 @@ $("close-reading").onclick = () => {
 };
 async function renderMarkdown(body, target = $("reading-body")) {
   const sequence = ++renderSequence;
-  body = body.replace(
-    /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
-    (_, id, label) => label || id,
-  );
-  target.innerHTML = DOMPurify.sanitize(marked.parse(body));
+  target.innerHTML = DOMPurify.sanitize(parseMarkdown(resolveWikiLinks(body)));
   for (const code of target.querySelectorAll("code.language-mermaid")) {
     try {
       const { svg } = await mermaid.render(
@@ -539,9 +536,7 @@ async function renderMarkdown(body, target = $("reading-body")) {
       );
       if (sequence !== renderSequence) return;
       const figure = element("figure");
-      figure.innerHTML = DOMPurify.sanitize(svg, {
-        USE_PROFILES: { svg: true, svgFilters: true },
-      });
+      figure.innerHTML = sanitizeDiagram(svg);
       code.parentElement.replaceWith(figure);
     } catch {
       /* Keep the original diagram source readable if rendering fails. */

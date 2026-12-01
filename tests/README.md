@@ -14,6 +14,7 @@
 | `study-layout.test.mjs` | 2열 전환·접기 시 편집기·메모 유지와 연속 문항 이동 검사 |
 | `learning-ui.test.mjs` | 답안 비교·메모 저장·임시 복구·충돌·참고 자료 전환 회귀 검사 |
 | `draft-store.test.mjs`, `retry-list.test.mjs` | 탭 간 임시 글 보존·복구와 전체 다시 풀기 목록 |
+| `test_answer_format.py`, `reference-rendering.test.mjs`, `diagram.test.mjs` | 편집본의 원문 해시·검토 기록, 참고 답안의 취소선·Mermaid 구문, 도식 정제 정책 검사 |
 | `test_writing_guide.py`, `writing-guide.test.mjs` | 문항 요구사항별 작성 가이드·예시와 읽기 전용 UI |
 
 준비 조건과 실행 명령은 [검증 안내](../docs/testing.md)를 따릅니다.

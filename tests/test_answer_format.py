@@ -1,3 +1,4 @@
+from datetime import date
 import hashlib
 import json
 from pathlib import Path
@@ -51,6 +52,17 @@ class AnswerFormatTests(unittest.TestCase):
                 mismatch = reference_answer(tid, {'variant': variant, 'body': original + ' 수정'})
                 self.assertEqual(mismatch['editorial_status'], 'source_mismatch')
                 self.assertTrue(mismatch['body'].endswith('수정'))
+
+    def test_every_correction_records_review_date_scope_and_sources(self):
+        edits = json.loads(Path('app/reference_edits.json').read_text(encoding='utf-8'))
+        for tid, variants in edits.items():
+            for variant, edit in variants.items():
+                with self.subTest(topic=tid, variant=variant):
+                    reviewed_on = edit.get('reviewed_on', '')
+                    self.assertRegex(reviewed_on, r'^\d{4}-\d{2}-\d{2}$')
+                    date.fromisoformat(reviewed_on)
+                    self.assertTrue(edit.get('review_scope', '').strip())
+                    self.assertTrue(edit.get('sources'))
 
     def test_all_reference_bodies_keep_structure_when_formatted(self):
         for path in Path('public/data/answers').glob('*.json'):

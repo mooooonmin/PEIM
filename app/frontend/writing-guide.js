@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
-import { marked, Renderer } from 'marked';
+import { Renderer } from 'marked';
+import { parseMarkdown } from './markdown.js';
 const $ = (id) => document.getElementById(id);
 const node = (tag, text) => {
   const el = document.createElement(tag);
@@ -57,7 +58,7 @@ export function setupWritingGuide({ api }) {
         const body = document.createElement('div');
         const renderer = new Renderer();
         renderer.html = ({ text }) => node('span', text).innerHTML;
-        body.innerHTML = DOMPurify.sanitize(marked.parse(data.example, { renderer }));
+        body.innerHTML = DOMPurify.sanitize(parseMarkdown(data.example, { renderer }));
         example.append(body);
       } else example.append(node('p', '등록된 작성 예시가 없습니다. 작성 가이드 탭과 주제 상세 해설을 활용하세요.'));
       $('writing-example').replaceChildren(example);
