@@ -81,8 +81,9 @@ async def response_headers(request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' blob:; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
-    if request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store"
+    # Screens must revalidate, or a rebuilt app keeps running the cached page and script.
+    is_api = request.url.path.startswith("/api/")
+    response.headers["Cache-Control"] = "no-store" if is_api else "no-cache"
     return response
 
 
